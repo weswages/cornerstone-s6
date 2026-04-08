@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cornerstone Series 6 — Call Sheet</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a24;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --accent: #4f7cff;
+    --accent2: #7c5cfc;
+    --gold: #f0c040;
+    --red: #ff4f4f;
+    --green: #3ecf8e;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --small: #666677;
+    --tab-h: 52px;
+    --header-h: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; }
+
+  /* ── HEADER ── */
+  .site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 0;
+  }
+  .site-header h1 { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: var(--text); line-height: 1.2; }
+  .site-header p  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex; overflow-x: auto; gap: 0;
+    margin-top: 10px;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: none;
+    padding: 8px 14px;
+    font-size: 12px; font-weight: 600; letter-spacing: .03em;
+    color: var(--muted);
+    border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── CONTENT ── */
+  .tab-content { display: none; padding: 16px; padding-bottom: 80px; }
+  .tab-content.active { display: block; }
+
+  /* ── SECTION HEADERS ── */
+  .section {
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .card-header {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { padding: 12px 14px; }
+
+  /* ── INFO ROWS ── */
+  .info-row {
+    display: flex; gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; line-height: 1.4;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--muted); min-width: 110px; flex-shrink: 0; font-size: 12px; }
+  .info-val { color: var(--text); flex: 1; }
+  .info-val.warn { color: var(--red); font-weight: 600; }
+  .info-val.ok   { color: var(--green); }
+
+  /* ── SCHEDULE ── */
+  .sched-row {
+    display: flex; gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; line-height: 1.4;
+  }
+  .sched-row:last-child { border-bottom: none; }
+  .sched-time { color: var(--accent); min-width: 100px; flex-shrink: 0; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sched-desc { color: var(--text); flex: 1; }
+
+  /* ── CHECKBOXES ── */
+  .check-list { list-style: none; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item.done { opacity: .45; }
+  .check-item.done .check-label { text-decoration: line-through; }
+
+  .checkbox {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+    transition: background .15s, border-color .15s;
+    background: var(--surface2);
+  }
+  .check-item.done .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .checkmark { display: none; }
+  .check-item.done .checkmark { display: block; }
+  .checkmark svg { width: 12px; height: 12px; }
+
+  .check-label { font-size: 13px; line-height: 1.4; color: var(--text); flex: 1; }
+  .check-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── PILLS / BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px; border-radius: 20px;
+    font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .badge-red  { background: rgba(255,79,79,.15); color: var(--red); }
+  .badge-green{ background: rgba(62,207,142,.15); color: var(--green); }
+  .badge-blue { background: rgba(79,124,255,.15); color: var(--accent); }
+  .badge-gold { background: rgba(240,192,64,.15); color: var(--gold); }
+
+  /* ── DAY HERO ── */
+  .day-hero {
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .day-hero-title { font-size: 18px; font-weight: 800; color: var(--text); }
+  .day-hero-sub   { font-size: 12px; color: var(--muted); }
+  .day-hero-meta  { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .progress-bar  { flex: 1; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 4px; transition: width .3s; }
+  .progress-txt  { font-size: 11px; color: var(--muted); min-width: 36px; text-align: right; }
+
+  /* ── CREW TABLE ── */
+  .crew-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .crew-row:last-child { border-bottom: none; }
+  .crew-role  { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .crew-name  { color: var(--text); font-weight: 600; }
+  .crew-contact { color: var(--accent); font-size: 12px; grid-column: 1 / -1; }
+
+  /* ── LODGING ── */
+  .lodge-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .lodge-who   { font-size: 13px; font-weight: 700; color: var(--text); }
+  .lodge-addr  { font-size: 12px; color: var(--accent); margin-top: 2px; }
+  .lodge-dates { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* ── OPEN ITEMS ── */
+  .open-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .open-item:last-child { border-bottom: none; }
+  .open-item-body { flex: 1; }
+  .open-item-owner { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── NOTE ── */
+  .note {
+    background: rgba(240,192,64,.07);
+    border: 1px solid rgba(240,192,64,.2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px; color: var(--gold); line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .note.red {
+    background: rgba(255,79,79,.07);
+    border-color: rgba(255,79,79,.25);
+    color: var(--red);
+  }
+
+  /* ── RESET BTN ── */
+  .reset-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; padding: 4px 10px;
+    border-radius: 6px; cursor: pointer; float: right; margin-top: -2px;
+  }
+  .reset-btn:hover { color: var(--red); border-color: var(--red); }
+
+  /* ── FOOTER ── */
+  .footer {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 8px 16px;
+    font-size: 10px; color: var(--small);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>CORNERSTONE SERIES 6</h1>
+  <p>Production Call Sheet · Week of April 13, 2026</p>
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="details">Details</button>
+    <button class="tab-btn" data-tab="mon">Mon 4/13</button>
+    <button class="tab-btn" data-tab="tue">Tue 4/14</button>
+    <button class="tab-btn" data-tab="wed">Wed 4/15</button>
+    <button class="tab-btn" data-tab="thu">Thu 4/16</button>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════ DETAILS TAB -->
+<div class="tab-content active" id="tab-details">
+
+  <div class="section">
+    <div class="section-title">Production</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">Project</span><span class="info-val">Cornerstone Series 6</span></div>
+        <div class="info-row"><span class="info-label">Client</span><span class="info-val">Tiffin Motorhomes</span></div>
+        <div class="info-row"><span class="info-label">Production Co.</span><span class="info-val">LeClair Media</span></div>
+        <div class="info-row"><span class="info-label">Shoot Days</span><span class="info-val">4 Days (Mon – Thu, Apr 13–16)</span></div>
+        <div class="info-row"><span class="info-label">Region</span><span class="info-val">Muscle Shoals / Red Bay / Birmingham, AL</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Core Crew</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="crew-row">
+          <span class="crew-role">Director / Producer</span>
+          <span class="crew-name">Josh LeClair — LeClair Media</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Director / Producer</span>
+          <span class="crew-name">Wes Wages</span>
+          <span class="crew-contact">wqwages@gmail.com</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Camera Operator</span>
+          <span class="crew-name">Andrew Johnston</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Camera Operator</span>
+          <span class="crew-name">Jackson Townsend</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Gaffer</span>
+          <span class="crew-name">Luc</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">BTS Camera</span>
+          <span class="crew-name">Anay</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Hair / Makeup</span>
+          <span class="crew-name">Mary Beth Wetzel</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Producer</span>
+          <span class="crew-name">Chad</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Talent</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="crew-row">
+          <span class="crew-role">Hero Couple — Woman</span>
+          <span class="crew-name">Laura Ragan</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Hero Couple — Man</span>
+          <span class="crew-name">Steve Ragan</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Pilot Cameo (Mon)</span>
+          <span class="crew-name">Justin Allred</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Interview (Tue)</span>
+          <span class="crew-name">Kim Moore</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Interview (Thu)</span>
+          <span class="crew-name">Emily George</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+        <div class="crew-row">
+          <span class="crew-role">Interview (Thu)</span>
+          <span class="crew-name">Zach Nethery</span>
+          <span class="crew-contact">___________________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Lodging</div>
+
+    <div class="note">Florence / Shoals</div>
+    <div class="lodge-card">
+      <div class="lodge-who">Josh &amp; Wes</div>
+      <div class="lodge-addr">312 N Pine Street, Florence</div>
+      <div class="lodge-dates">Check-in: Sun Apr 12, 3pm · Check-out: Tue Apr 14, 11am</div>
+    </div>
+    <div class="lodge-card">
+      <div class="lodge-who">Steve &amp; Laura Ragan</div>
+      <div class="lodge-addr">416 N Court Street, Florence</div>
+      <div class="lodge-dates">Check-in: Sun Apr 12, 3pm · Check-out: Tue Apr 14, 10am</div>
+    </div>
+    <div class="lodge-card">
+      <div class="lodge-who">Mary Beth</div>
+      <div class="lodge-addr">201 W Spring Street, Florence</div>
+      <div class="lodge-dates">Check-in: Mon Apr 13, 3pm · Check-out: Tue Apr 14, 11am</div>
+    </div>
+
+    <div class="note" style="margin-top:12px;">Birmingham</div>
+    <div class="lodge-card">
+      <div class="lodge-who">Crew</div>
+      <div class="lodge-addr">1308 58th Street South, Birmingham</div>
+      <div class="lodge-dates">Check-in: Tue Apr 14, 4pm · Check-out: Fri Apr 17, 11am</div>
+    </div>
+    <div class="lodge-card">
+      <div class="lodge-who">Steve &amp; Laura Ragan</div>
+      <div class="lodge-addr">2722 5th Avenue South, Birmingham</div>
+      <div class="lodge-dates">Check-in: Tue Apr 14, 4pm · Check-out: Thu Apr 16, 11am</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Key Gear</div>
+    <div class="card">
+      <div class="card-header">Cameras &amp; Support</div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">Bodies</span><span class="info-val">Sony FX3, Sony FX2</span></div>
+        <div class="info-row"><span class="info-label">Lenses</span><span class="info-val">Sony 24-70 f/2.8, Sony 16-25 f/2.8, Tamron 35-150 f/2-2.8</span></div>
+        <div class="info-row"><span class="info-label">Drone</span><span class="info-val">DJI Air 3</span></div>
+        <div class="info-row"><span class="info-label">Gimbal</span><span class="info-val">DJI RS4</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Audio</div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">Wireless</span><span class="info-val">DJI Mic 2 (2 Tx + lavs)</span></div>
+        <div class="info-row"><span class="info-label">Boom</span><span class="info-val">Rode NTG4+ / Zoom recorder</span></div>
+        <div class="info-row"><span class="info-label">Comms</span><span class="info-val">Headsets for crew communication</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Lighting</div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">Key Lights</span><span class="info-val">2x Aputure 300D</span></div>
+        <div class="info-row"><span class="info-label">Modifiers</span><span class="info-val">Large Octa, Lantern</span></div>
+        <div class="info-row"><span class="info-label">Accent</span><span class="info-val">Amaran 200 Tube Light</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Standing Rules</div>
+    <div class="note red">⚠ NO alcohol of any kind in any shot at any time.</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="info-row"><span class="info-val">No visible logos on wardrobe or props at any time.</span></div>
+        <div class="info-row"><span class="info-val">Interior prop dressing set Monday carries through all days — stylist maintain continuity.</span></div>
+        <div class="info-row"><span class="info-val">Porsche 911 + Packard colors TBC — confirm ASAP; wardrobe must align.</span></div>
+        <div class="info-row"><span class="info-val">Class A must be washed before Shoals and again before Birmingham.</span></div>
+        <div class="info-row"><span class="info-val">Drone approval pending for KMSL + Russellville airports.</span></div>
+        <div class="info-row"><span class="info-val">No permit required for Birmingham night B-roll per current guidance. Coordinate with BPD.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Open Items <button class="reset-btn" id="openResetBtn">Reset all</button></div>
+    <div class="card">
+      <div class="card-body">
+        <ul class="check-list" id="openList">
+          <li class="check-item" data-id="o1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Confirm hangar + jet with Jordan Jaggers</div><div class="check-sub">Owner: Wes</div></div></li>
+          <li class="check-item" data-id="o2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Talk to KMSL Barry re: runway closure</div><div class="check-sub">Owner: Wes</div></div></li>
+          <li class="check-item" data-id="o3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Confirm Packard with Martin — color + runway insurance</div><div class="check-sub">Owner: Wes / Chad</div></div></li>
+          <li class="check-item" data-id="o4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Barber payment — send info to Josh</div><div class="check-sub">Owner: Wes</div></div></li>
+          <li class="check-item" data-id="o5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Confirm Porsche at Barber — color + availability</div><div class="check-sub">Owner: TBC</div></div></li>
+          <li class="check-item" data-id="o6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Birmingham home location — luxury, acreage, long driveway</div><div class="check-sub">Owner: TBC</div></div></li>
+          <li class="check-item" data-id="o7"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Car-to-car rig — rent or buy decision</div><div class="check-sub">Owner: Josh / Wes</div></div></li>
+          <li class="check-item" data-id="o8"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Drone approval — KMSL + Russellville airports</div><div class="check-sub">Owner: TBC</div></div></li>
+          <li class="check-item" data-id="o9"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Police escort — coordinate with Birmingham PD</div><div class="check-sub">Owner: TBC · No permit needed for B-roll</div></div></li>
+          <li class="check-item" data-id="o10"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Finalize Mary Beth Wetzel (Hair/MUA)</div><div class="check-sub">Owner: Wes</div></div></li>
+          <li class="check-item" data-id="o11"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wardrobe fittings — Laura &amp; Steve Ragan before shoot</div><div class="check-sub">Owner: Stylist</div></div></li>
+          <li class="check-item" data-id="o12"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Racing suit — rent or stylist provides</div><div class="check-sub">Owner: Stylist</div></div></li>
+          <li class="check-item" data-id="o13"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interview Q's for Kim Moore (Tue)</div><div class="check-sub">Owner: Wes / Josh / Chad</div></div></li>
+          <li class="check-item" data-id="o14"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interview Q's for Emily George + Zach Nethery (Thu)</div><div class="check-sub">Owner: Wes / Josh</div></div></li>
+          <li class="check-item" data-id="o15"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A wash — before Shoals + before Birmingham</div><div class="check-sub">Owner: TBC</div></div></li>
+          <li class="check-item" data-id="o16"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Sam's Club catering/crafty order</div><div class="check-sub">Owner: TBC</div></div></li>
+          <li class="check-item" data-id="o17"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Park Josh's RV at hangar Sunday — confirm with Jordan</div><div class="check-sub">Owner: Wes</div></div></li>
+          <li class="check-item" data-id="o18"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Water supply for airport days</div><div class="check-sub">Owner: TBC</div></div></li>
+          <li class="check-item" data-id="o19"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label" style="color:var(--red)">PAY Fourth Planet BBQ invoice #1121 — OVERDUE</div><div class="check-sub">Due: 04/06/2026 · Total: $699.41</div></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /details -->
+
+
+<!-- ═══════════════════════════════════════════════════════ MON TAB -->
+<div class="tab-content" id="tab-mon">
+  <div class="day-hero">
+    <div class="day-hero-title">Monday, April 13</div>
+    <div class="day-hero-sub">Muscle Shoals Regional Airport Hangar (KMSL)</div>
+    <div class="day-hero-meta">
+      <span class="badge badge-blue">Call 11:00 AM</span>
+      <span class="badge badge-gold">First Shot 3:00 PM</span>
+      <span class="badge badge-red">Wrap 8:00 PM</span>
+    </div>
+    <div id="monProgress" class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="monFill" style="width:0%"></div></div>
+      <div class="progress-txt" id="monPct">0%</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Schedule</div>
+    <div class="card"><div class="card-body">
+      <div class="sched-row"><span class="sched-time">11:00 AM</span><span class="sched-desc">General crew call — KMSL hangar</span></div>
+      <div class="sched-row"><span class="sched-time">11:00–12:00</span><span class="sched-desc">Production meeting — all dept. heads</span></div>
+      <div class="sched-row"><span class="sched-time">12:00–2:00</span><span class="sched-desc">Gear prep · prop setup · Mary Beth dresses interior</span></div>
+      <div class="sched-row"><span class="sched-time">3:00 PM</span><span class="sched-desc">🎬 FIRST SHOT — Act 1: Jet Arrival</span></div>
+      <div class="sched-row"><span class="sched-time">3:00–4:00</span><span class="sched-desc">Acts 1 &amp; 2 — jet arrival / tarmac / transfer to Class A</span></div>
+      <div class="sched-row"><span class="sched-time">4:00–4:30</span><span class="sched-desc">🍽 LUNCH — Publix platters on site ($241.77)</span></div>
+      <div class="sched-row"><span class="sched-time">4:30–7:30</span><span class="sched-desc">Act 2 cont. — interior pickups / Class A detail shots</span></div>
+      <div class="sched-row"><span class="sched-time">7:00–7:30</span><span class="sched-desc">Act 3 — Class A pulls out / jet towed in / final wide</span></div>
+      <div class="sched-row"><span class="sched-time">7:30 PM</span><span class="sched-desc">🌅 SUNSET — golden hour exteriors</span></div>
+      <div class="sched-row"><span class="sched-time">8:00 PM</span><span class="sched-desc">WRAP</span></div>
+      <div class="sched-row"><span class="sched-time">8:00–9:00</span><span class="sched-desc">🍕 DINNER — Electric Pizza ($500)</span></div>
+      <div class="sched-row"><span class="sched-time">9:00 PM</span><span class="sched-desc">Taillights</span></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Shot List <button class="reset-btn" onclick="resetGroup('mon')">Reset</button></div>
+    <div class="card">
+      <div class="card-header">Act 1 — Jet Arrival</div>
+      <div class="card-body">
+        <ul class="check-list">
+          <li class="check-item" data-id="mon_s1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Jet door opens — hero couple at top of stairs</div></div></li>
+          <li class="check-item" data-id="mon_s2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero couple descending stairs — medium + wide</div></div></li>
+          <li class="check-item" data-id="mon_s3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero couple walking tarmac toward hangar — trailing + side</div></div></li>
+          <li class="check-item" data-id="mon_s4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Pilot cameo shots — Justin Allred</div><div class="check-sub">Wardrobe + actions TBC</div></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 2 — The Transfer</div>
+      <div class="card-body">
+        <ul class="check-list">
+          <li class="check-item" data-id="mon_s5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A parked inside hangar — wide establishing from inside</div></div></li>
+          <li class="check-item" data-id="mon_s6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Jet pulling up just outside hangar — Class A foreground, jet beyond</div></div></li>
+          <li class="check-item" data-id="mon_s7"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero couple walking from jet into hangar toward Class A</div></div></li>
+          <li class="check-item" data-id="mon_s8"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero couple arriving at Class A door — medium</div></div></li>
+          <li class="check-item" data-id="mon_s9"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Various angles from inside hangar — Class A fg, jet + tarmac bg</div></div></li>
+          <li class="check-item" data-id="mon_s10"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A interior — couple settling in, arriving energy</div></div></li>
+          <li class="check-item" data-id="mon_s11"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Woman looking out window — hangar or tarmac visible outside</div></div></li>
+          <li class="check-item" data-id="mon_s12"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Refreshment tray — fruit, sparkling water, arriving moment</div></div></li>
+          <li class="check-item" data-id="mon_s13"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wide cockpit — parked, hangar atmosphere outside windshield</div></div></li>
+          <li class="check-item" data-id="mon_s14"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Closet — takes race suit out of bag, puts on hanger</div></div></li>
+          <li class="check-item" data-id="mon_s15"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Detail — race suit, tailored clothes hanging, organized</div></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 3 — The Swap</div>
+      <div class="card-body">
+        <ul class="check-list">
+          <li class="check-item" data-id="mon_s16"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A pulling out of hangar — wide</div></div></li>
+          <li class="check-item" data-id="mon_s17"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Jet being towed into hangar — wide</div></div></li>
+          <li class="check-item" data-id="mon_s18"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Final wide — jet inside hangar where Class A once was</div></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Detail Shots — All Day</div>
+      <div class="card-body">
+        <ul class="check-list">
+          <li class="check-item" data-id="mon_d1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Headlights in the hangar</div></div></li>
+          <li class="check-item" data-id="mon_d2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Cornerstone by itself in hangar</div></div></li>
+          <li class="check-item" data-id="mon_d3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Badge + Cornerstone Series 6 nameplate</div></div></li>
+          <li class="check-item" data-id="mon_d4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">C-light sequence on startup — front exterior video</div></div></li>
+          <li class="check-item" data-id="mon_d5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Slides extending — wide exterior</div></div></li>
+          <li class="check-item" data-id="mon_d6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interior photo/video after Mary Beth sets up — get as much as possible</div></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Props Checklist <button class="reset-btn" onclick="resetGroup('monp')">Reset</button></div>
+    <div class="card"><div class="card-body">
+      <ul class="check-list">
+        <li class="check-item" data-id="monp_1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Race suit on hanger — hero prop</div></div></li>
+        <li class="check-item" data-id="monp_2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Tailored wardrobe on hangers — both talent</div></div></li>
+        <li class="check-item" data-id="monp_3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Quality luggage — 1–2 pieces, freshly loaded look</div></div></li>
+        <li class="check-item" data-id="monp_4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Fresh flowers — white or neutral, simple</div></div></li>
+        <li class="check-item" data-id="monp_5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Fruit bowl — grapes, figs</div></div></li>
+        <li class="check-item" data-id="monp_6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Water glasses + pitcher</div></div></li>
+        <li class="check-item" data-id="monp_7"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Cashmere throw blanket</div></div></li>
+        <li class="check-item" data-id="monp_8"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Coffee table books — aviation / architecture / motorsport</div></div></li>
+        <li class="check-item" data-id="monp_9"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Charcuterie board</div></div></li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Meals</div>
+    <div class="card"><div class="card-body">
+      <div class="info-row"><span class="info-label">Lunch 4–4:30pm</span><span class="info-val">Publix platters on site · $241.77</span></div>
+      <div class="info-row"><span class="info-label">Dinner ~8pm</span><span class="info-val">Electric Pizza · $500</span></div>
+    </div></div>
+  </div>
+
+</div><!-- /mon -->
+
+
+<!-- ═══════════════════════════════════════════════════════ TUE TAB -->
+<div class="tab-content" id="tab-tue">
+  <div class="day-hero">
+    <div class="day-hero-title">Tuesday, April 14</div>
+    <div class="day-hero-sub">Red Bay (Cornerstone Office) + Russellville/Hamilton Airport</div>
+    <div class="day-hero-meta">
+      <span class="badge badge-blue">Arrive Red Bay 12pm</span>
+      <span class="badge badge-gold">Rolling Shots 6pm</span>
+      <span class="badge badge-red">Wrap 8pm</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="tueFill" style="width:0%"></div></div>
+      <div class="progress-txt" id="tuePct">0%</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Schedule</div>
+    <div class="card"><div class="card-body">
+      <div class="sched-row"><span class="sched-time">12:00 PM</span><span class="sched-desc">Arrive Red Bay — Cornerstone office</span></div>
+      <div class="sched-row"><span class="sched-time">1:00 PM</span><span class="sched-desc">Interview: Kim Moore · office B-roll · Cornerstone B-roll Red Bay</span></div>
+      <div class="sched-row"><span class="sched-time">3:00 PM</span><span class="sched-desc">Wrap Red Bay · depart for Russellville Airport</span></div>
+      <div class="sched-row"><span class="sched-time">~3:30 PM</span><span class="sched-desc">Arrive Russellville Airport — setup, camera car prep</span></div>
+      <div class="sched-row"><span class="sched-time">3:00–4:00</span><span class="sched-desc">Rehearsal — Packard + Class A runway blocking</span></div>
+      <div class="sched-row"><span class="sched-time">4:00 PM</span><span class="sched-desc">🍖 DINNER — Fourth Planet BBQ delivered on site ($699.41 · PAID)</span></div>
+      <div class="sched-row"><span class="sched-time">5:00–6:00</span><span class="sched-desc">Interior pickup shots — Class A in transit detail</span></div>
+      <div class="sched-row"><span class="sched-time">6:00 PM</span><span class="sched-desc">🎬 ROLLING SHOTS begin — Packard + Class A runway sequence</span></div>
+      <div class="sched-row"><span class="sched-time">6:00–7:30</span><span class="sched-desc">Acts 1–3 + dusk interior pickups</span></div>
+      <div class="sched-row"><span class="sched-time">7:30 PM</span><span class="sched-desc">🌅 SUNSET</span></div>
+      <div class="sched-row"><span class="sched-time">8:00 PM</span><span class="sched-desc">WRAP</span></div>
+      <div class="sched-row"><span class="sched-time">9:00 PM</span><span class="sched-desc">Taillights — drive to Birmingham</span></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Shot List <button class="reset-btn" onclick="resetGroup('tue')">Reset</button></div>
+    <div class="card">
+      <div class="card-header">Red Bay — Interview &amp; B-Roll</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="tue_s1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interview: Kim Moore on camera</div><div class="check-sub">Topics + questions TBC before shoot day</div></div></li>
+        <li class="check-item" data-id="tue_s2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">B-roll of Kim Moore</div></div></li>
+        <li class="check-item" data-id="tue_s3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Office B-roll — Cornerstone in Red Bay</div></div></li>
+        <li class="check-item" data-id="tue_s4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interior beauty shots — Packard interior</div></div></li>
+        <li class="check-item" data-id="tue_s5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Tight driving shots of Packard from camera car</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 1 — Packard Opens</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="tue_s6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Low wide front — Packard grille + hood filling frame, driving toward camera</div></div></li>
+        <li class="check-item" data-id="tue_s7"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Tracking shot alongside Packard — stainless roof, chrome, eye level</div></div></li>
+        <li class="check-item" data-id="tue_s8"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Macro inserts — speedometer, chrome, brushed metal, grille badge</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 2 — The Reveal</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="tue_s9"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Low front camera car shot — only Packard visible, Class A hidden behind</div></div></li>
+        <li class="check-item" data-id="tue_s10"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Packard slowly drifts right — beginning to exit frame</div></div></li>
+        <li class="check-item" data-id="tue_s11"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Packard clears frame — Class A front emerges, holds for a beat</div></div></li>
+        <li class="check-item" data-id="tue_s12"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Camera car drifts left — wide 3/4 shot of Class A opens up</div></div></li>
+        <li class="check-item" data-id="tue_s13"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A 3/4 hero — full reveal, confident, owning the runway</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 3 — Interior Pickups (Dusk)</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="tue_s14"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Dusk interior shots wide — carry-over prop dressing from Monday</div></div></li>
+        <li class="check-item" data-id="tue_s15"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Dusk interior detail shots</div></div></li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Vehicles</div>
+    <div class="card"><div class="card-body">
+      <div class="info-row"><span class="info-label">Class A</span><span class="info-val">Cornerstone Series 6 (carry from Monday)</span></div>
+      <div class="info-row"><span class="info-label">Packard</span><span class="info-val warn">Color TBC · Confirm with Martin · Insurance for runway?</span></div>
+      <div class="info-row"><span class="info-label">Camera Car</span><span class="info-val warn">Rig TBC — rent or buy decision pending</span></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Meals</div>
+    <div class="card"><div class="card-body">
+      <div class="info-row"><span class="info-label">Lunch</span><span class="info-val">Crew on own (Red Bay)</span></div>
+      <div class="info-row"><span class="info-label">Dinner 4pm</span><span class="info-val ok">Fourth Planet BBQ on site · $699.41 · PAID ✓</span></div>
+    </div></div>
+  </div>
+</div><!-- /tue -->
+
+
+<!-- ═══════════════════════════════════════════════════════ WED TAB -->
+<div class="tab-content" id="tab-wed">
+  <div class="day-hero">
+    <div class="day-hero-title">Wednesday, April 15</div>
+    <div class="day-hero-sub">Barber Motorsport Park + Downtown Birmingham (Night)</div>
+    <div class="day-hero-meta">
+      <span class="badge badge-blue">Arrive 12pm</span>
+      <span class="badge badge-gold">First Shot 2pm</span>
+      <span class="badge badge-red">~10hr Day</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="wedFill" style="width:0%"></div></div>
+      <div class="progress-txt" id="wedPct">0%</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Schedule</div>
+    <div class="card"><div class="card-body">
+      <div class="sched-row"><span class="sched-time">12:00 PM</span><span class="sched-desc">Arrive Barber — setup, prop dressing, gear check</span></div>
+      <div class="sched-row"><span class="sched-time">~2:00 PM</span><span class="sched-desc">🎬 FIRST SHOT — Act 1: Establish the scene</span></div>
+      <div class="sched-row"><span class="sched-time">2:00–4:00</span><span class="sched-desc">Act 1 — drone wides, ground level, Class A in paddock</span></div>
+      <div class="sched-row"><span class="sched-time">4:00–5:30</span><span class="sched-desc">Act 2 — hero gets ready (racing suit sequence inside Class A)</span></div>
+      <div class="sched-row"><span class="sched-time">5:30–7:00</span><span class="sched-desc">Act 3 — walks to Porsche, helmet, gloves, engine starts, departs</span></div>
+      <div class="sched-row"><span class="sched-time">5:30–7:00</span><span class="sched-desc">Act 3 cont. — wife at chair / Class A paddock / drone wides of track</span></div>
+      <div class="sched-row"><span class="sched-time">7:00–7:30</span><span class="sched-desc">Act 4 — drone pullback: Class A + paddock + full track scale</span></div>
+      <div class="sched-row"><span class="sched-time">TBD</span><span class="sched-desc">🍽 Meal break — timing TBC based on shoot flow</span></div>
+      <div class="sched-row"><span class="sched-time">Post-sunset</span><span class="sched-desc">Drive to downtown Birmingham for night shoot</span></div>
+      <div class="sched-row"><span class="sched-time">Night</span><span class="sched-desc">Act 5 — night city driving, home arrival sequence</span></div>
+      <div class="sched-row"><span class="sched-time">Late Night</span><span class="sched-desc">WRAP</span></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Shot List <button class="reset-btn" onclick="resetGroup('wed')">Reset</button></div>
+    <div class="card">
+      <div class="card-header">Act 1 — Establish the Scene</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="wed_s1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wide drone — Class A in paddock, track visible, Porsches bg</div></div></li>
+        <li class="check-item" data-id="wed_s2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Ground level wide — Class A as paddock command center</div></div></li>
+        <li class="check-item" data-id="wed_s3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Porsches racing on track — drone wide only, no close-ups</div></div></li>
+        <li class="check-item" data-id="wed_s4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A interior — relaxed luxury, racing context through windows</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 2 — The Man Gets Ready</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="wed_s5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero inside Class A — putting on racing suit</div></div></li>
+        <li class="check-item" data-id="wed_s6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Detail inserts — gloves, helmet, suit zipper, race gear</div></div></li>
+        <li class="check-item" data-id="wed_s7"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero walking through Class A toward door — medium trailing</div></div></li>
+        <li class="check-item" data-id="wed_s8"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A door opens — hero steps out into paddock</div></div></li>
+        <li class="check-item" data-id="wed_s9"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wife moment — iPad / laptop / coffee/tea, giving him some</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 3 — The Departure</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="wed_s10"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero walks from Class A toward Porsche — wide + medium</div></div></li>
+        <li class="check-item" data-id="wed_s11"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero arrives at Porsche — medium</div></div></li>
+        <li class="check-item" data-id="wed_s12"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero puts helmet on — close up</div></div></li>
+        <li class="check-item" data-id="wed_s13"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero puts gloves on — macro insert</div></div></li>
+        <li class="check-item" data-id="wed_s14"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero gets in car — medium + close · Door closes — macro</div></div></li>
+        <li class="check-item" data-id="wed_s15"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Engine starts — low wide · ⚠ capture good audio</div></div></li>
+        <li class="check-item" data-id="wed_s16"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Porsche pulls away toward track — trailing low wide</div></div></li>
+        <li class="check-item" data-id="wed_s17"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Drone shot — Porsche departing</div></div></li>
+        <li class="check-item" data-id="wed_s18"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wife watching from chair — zoom lens, Class A hero bg, cars passing</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 4 — The Statement</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="wed_s19"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Drone — Porsche joining other cars on track, Class A in paddock bg</div></div></li>
+        <li class="check-item" data-id="wed_s20"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Ground level — Class A alone in paddock, track action soft in bg</div></div></li>
+        <li class="check-item" data-id="wed_s21"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wide drone pullback — Class A + paddock + full track + scale</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Act 5 — Birmingham Night + Home Arrival</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="wed_s22"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Drone shot of sunset drive to Birmingham</div></div></li>
+        <li class="check-item" data-id="wed_s23"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Late night driving shots through downtown — city as backdrop</div></div></li>
+        <li class="check-item" data-id="wed_s24"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A moving through Birmingham — city lights, architecture</div></div></li>
+        <li class="check-item" data-id="wed_s25"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Post-race relaxed interior — both settled, end of day energy</div></div></li>
+        <li class="check-item" data-id="wed_s26"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Wide salon — city lights visible through window during drive</div></div></li>
+        <li class="check-item" data-id="wed_s27"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Drone — Class A approaching luxury home, long driveway</div><div class="check-sub">Home location TBC</div></div></li>
+        <li class="check-item" data-id="wed_s28"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A pulling into private driveway — wide arriving</div></div></li>
+        <li class="check-item" data-id="wed_s29"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Class A parked at home — hero wide with house + acreage</div></div></li>
+        <li class="check-item" data-id="wed_s30"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Hero couple stepping out — home arrival moment</div></div></li>
+        <li class="check-item" data-id="wed_s31"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Closet — race suit returned to hanger</div></div></li>
+        <li class="check-item" data-id="wed_s32"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Final wide — Class A at rest, home behind it</div></div></li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Vehicles</div>
+    <div class="card"><div class="card-body">
+      <div class="info-row"><span class="info-label">Class A</span><span class="info-val">Cornerstone Series 6</span></div>
+      <div class="info-row"><span class="info-label">Porsche 911</span><span class="info-val warn">Color TBC · Barber Experience or private? Confirm availability</span></div>
+      <div class="info-row"><span class="info-label">Home Location</span><span class="info-val warn">Luxury home w/ acreage + long driveway — TBC</span></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Meals</div>
+    <div class="card"><div class="card-body">
+      <div class="info-row"><span class="info-label">On set</span><span class="info-val">Sam's Club catering/crafty (order pending)</span></div>
+    </div></div>
+  </div>
+</div><!-- /wed -->
+
+
+<!-- ═══════════════════════════════════════════════════════ THU TAB -->
+<div class="tab-content" id="tab-thu">
+  <div class="day-hero">
+    <div class="day-hero-title">Thursday, April 16</div>
+    <div class="day-hero-sub">Birmingham — Interviews, Pickups &amp; Photography</div>
+    <div class="day-hero-meta">
+      <span class="badge badge-blue">Call 11:00 AM</span>
+      <span class="badge badge-gold">Interviews 11am–12pm</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="thuFill" style="width:0%"></div></div>
+      <div class="progress-txt" id="thuPct">0%</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Schedule</div>
+    <div class="card"><div class="card-body">
+      <div class="sched-row"><span class="sched-time">11:00 AM</span><span class="sched-desc">Call time — location TBC (Chad may have contact)</span></div>
+      <div class="sched-row"><span class="sched-time">11:00–12:00</span><span class="sched-desc">On-camera interviews — Emily George &amp; Zach Nethery (Josh &amp; Wes conducting)</span></div>
+      <div class="sched-row"><span class="sched-time">12:00 PM+</span><span class="sched-desc">Pickups, photography, any shot list gaps from prior days</span></div>
+      <div class="sched-row"><span class="sched-time">TBD</span><span class="sched-desc">Optional: sunrise or evening shots if schedule allows</span></div>
+      <div class="sched-row"><span class="sched-time">TBD</span><span class="sched-desc">WRAP — end of production week</span></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Shot List <button class="reset-btn" onclick="resetGroup('thu')">Reset</button></div>
+    <div class="card">
+      <div class="card-header">Interviews</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="thu_s1"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interview: Emily George on camera</div><div class="check-sub">Topics + questions TBC</div></div></li>
+        <li class="check-item" data-id="thu_s2"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Interview: Zach Nethery on camera</div><div class="check-sub">Topics + questions TBC</div></div></li>
+        <li class="check-item" data-id="thu_s3"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">B-roll supporting interviews</div></div></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Pickups &amp; Photography</div>
+      <div class="card-body"><ul class="check-list">
+        <li class="check-item" data-id="thu_s4"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Photography pass — stills of Class A detail + talent</div></div></li>
+        <li class="check-item" data-id="thu_s5"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Video pickups — review shot list after Wed wrap for gaps</div></div></li>
+        <li class="check-item" data-id="thu_s6"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Optional sunrise shots</div><div class="check-sub">If schedule allows</div></div></li>
+        <li class="check-item" data-id="thu_s7"><div class="checkbox"><div class="checkmark"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div></div><div><div class="check-label">Optional evening shots</div><div class="check-sub">If schedule allows</div></div></li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Notes</div>
+    <div class="note">Chad may have a contact for Thursday location — confirm before Wednesday night.</div>
+    <div class="note">Lodging: Crew checks out Fri Apr 17, 11am · Steve &amp; Laura check out Thu Apr 16, 11am</div>
+  </div>
+</div><!-- /thu -->
+
+
+<footer class="footer">DRAFT · Cornerstone Series 6 · Week of April 13, 2026 · LeClair Media</footer>
+
+<script>
+// ── Tab switching ──────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // scroll tab into view
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  });
+});
+
+// ── Checkbox logic ─────────────────────────────────────────────────────────
+const STORAGE_KEY = 'cs6_checks';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function initCheckboxes() {
+  const state = loadState();
+  document.querySelectorAll('.check-item[data-id]').forEach(item => {
+    const id = item.dataset.id;
+    if (state[id]) item.classList.add('done');
+
+    item.addEventListener('click', () => {
+      const s = loadState();
+      item.classList.toggle('done');
+      if (item.classList.contains('done')) {
+        s[id] = true;
+      } else {
+        delete s[id];
+      }
+      saveState(s);
+      updateAllProgress();
+    });
+  });
+  updateAllProgress();
+}
+
+function resetGroup(prefix) {
+  const s = loadState();
+  document.querySelectorAll(`.check-item[data-id^="${prefix}_"], .check-item[data-id^="${prefix}p_"]`).forEach(item => {
+    item.classList.remove('done');
+    delete s[item.dataset.id];
+  });
+  saveState(s);
+  updateAllProgress();
+}
+
+document.getElementById('openResetBtn').addEventListener('click', () => {
+  const s = loadState();
+  document.querySelectorAll('#openList .check-item').forEach(item => {
+    item.classList.remove('done');
+    delete s[item.dataset.id];
+  });
+  saveState(s);
+});
+
+function updateProgress(prefix, fillId, pctId) {
+  const all   = document.querySelectorAll(`[data-id^="${prefix}_s"], [data-id^="${prefix}_d"]`);
+  const done  = document.querySelectorAll(`[data-id^="${prefix}_s"].done, [data-id^="${prefix}_d"].done`);
+  if (!all.length) return;
+  const pct = Math.round((done.length / all.length) * 100);
+  const fill = document.getElementById(fillId);
+  const txt  = document.getElementById(pctId);
+  if (fill) fill.style.width = pct + '%';
+  if (txt)  txt.textContent  = pct + '%';
+}
+
+function updateAllProgress() {
+  updateProgress('mon', 'monFill', 'monPct');
+  updateProgress('tue', 'tueFill', 'tuePct');
+  updateProgress('wed', 'wedFill', 'wedPct');
+  updateProgress('thu', 'thuFill', 'thuPct');
+}
+
+initCheckboxes();
+</script>
+</body>
+</html>
